@@ -19,6 +19,7 @@ Autonomous development backlog. Each loop iteration: take the first unchecked it
 
 ## Follow-ups
 
+- [ ] Đánh giá: test the Claude call end to end with a real key (schema accepted, report renders)
 - [ ] Listen 30 artifact: file downloads (export, certificate) do nothing in the Claude viewer; declare the downloads capability and save via window.claude.downloads.save there
 - [ ] Talk Shop: test AI role-play generation and Q&A with a real key (needs the user's key; check JSON schema is accepted)
 
@@ -26,6 +27,7 @@ Autonomous development backlog. Each loop iteration: take the first unchecked it
 
 ## Done
 
+- [x] Talk Shop: tab "Đánh giá" — 12-min exam (dictation in 6 accents, 3 speaking tasks incl. SME interaction) + all practice metrics, rated by Claude (effort high, JSON schema) on the ICAO LPR scale (6 criteria, overall = lowest), with CEFR and IELTS Speaking estimates; evidence-only, no-flattery rules; history, .txt export. Listen 30 certificate links to it.
 - [x] Listen 30: Giọng thật tags links by accent (added Spanish sources) and shows "Cho giọng đồng nghiệp của bạn" from mixAccs
 - [x] Talk Shop: Listen 30 role-plays have accent filter chips (★ = profile colleague accent)
 - [x] Talk Shop Mentor: "Dùng cho Listen 30" copies profile colleague accents into Listen 30 mixAccs (bumps updatedAt for sync)

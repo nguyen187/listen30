@@ -135,6 +135,7 @@ select,textarea,input[type=text]{font:inherit;color:var(--ink);background:var(--
         <button class="tab" data-view="talk">Trình bày</button>
         <button class="tab" data-view="pron">Phát âm</button>
         <button class="tab" data-view="prog">Tiến độ</button>
+        <button class="tab" data-view="eval">Đánh giá</button>
       </nav>
       <button class="btn sm ghost" id="theme-btn">Sáng / Tối</button>
       <a class="btn sm ghost" href="../">Listen 30 ↗</a>
@@ -506,7 +507,7 @@ function mountSpeak(el,opts={}){
 
 /* =============================== VIEWS =============================== */
 let view="mentor", openDay=null, sel={phr:0,role:0,talk:0,pron:0};
-const VIEWS=["mentor","today","phr","role","talk","pron","prog"];
+const VIEWS=["mentor","today","phr","role","talk","pron","prog","eval"];
 function go(v,n){ view=v; if(n) openDay=n; if(hasTTS) speechSynthesis.cancel(); if(active) active(); try{ history.replaceState(null,"",v==="today"?"#day-"+(openDay||curDay()):"#"+v); }catch(e){} render(); window.scrollTo({top:0}); }
 function readHash(){ const h=location.hash.slice(1), m=h.match(/^day-(\d+)$/); if(m&&+m[1]>=1&&+m[1]<=30){ view="today"; openDay=+m[1]; } else if(VIEWS.includes(h)) view=h; }
 window.addEventListener("hashchange",()=>{ readHash(); render(); });
@@ -517,7 +518,7 @@ function renderStrip(){
   document.querySelectorAll("#tabs .tab").forEach(b=>b.setAttribute("aria-current",b.dataset.view===view?"page":"false"));
 }
 document.getElementById("strip").onclick=e=>{ const b=e.target.closest("[data-d]"); if(b) go("today",+b.dataset.d); };
-function render(){ renderStrip(); const el=document.getElementById("view"); ({mentor:rMentor,today:rToday,phr:rPhr,role:rRole,talk:rTalk,pron:rPron,prog:rProg})[view](el); document.querySelector('#tabs [aria-current="page"]')?.scrollIntoView({block:'nearest',inline:'nearest'}); }
+function render(){ renderStrip(); const el=document.getElementById("view"); ({mentor:rMentor,today:rToday,phr:rPhr,role:rRole,talk:rTalk,pron:rPron,prog:rProg,eval:rEval})[view](el); document.querySelector('#tabs [aria-current="page"]')?.scrollIntoView({block:'nearest',inline:'nearest'}); }
 
 /* reusable: say-after-me card list */
 function sayList(el,items,{acc="us",onEach,key,keyIndex}={}){
@@ -873,6 +874,177 @@ Skywise"></textarea><div class="row"><button class="btn sm primary" id="mt-save"
   sayList(list,PRON[sel.pron].items,{key:["pron",sel.pron]});
 }
 
+/* ---------- 30-day assessment ----------
+   A short exam (listening dictation in 6 accents + 3 speaking tasks) plus all practice data, rated by Claude
+   against the ICAO Language Proficiency Rating Scale (6 criteria, overall = lowest criterion),
+   with CEFR and IELTS-speaking estimates. Evidence-only, no flattery. */
+const EVAL_SME=[
+ {acc:"fr",t:"So, the MTBUR for the bleed valve dropped from eight thousand four hundred to six thousand two hundred hours after the mod. Can you check if your dashboard counts the removals the same way we do?"},
+ {acc:"in",t:"Kindly confirm by EOD itself whether the utilization data for VN-A six-two-one includes the ferry flights, because our numbers are not matching with yours."},
+ {acc:"de",t:"We see three hundred and twelve tasks in the scheduled maintenance export, but only two hundred ninety in your report. Which filter did you apply, and when can you fix it?"},
+ {acc:"es",t:"The configuration in parts table shows a different part number on position two for MSN four five one two. Is it a data issue on your side, or did the airline really change the part?"},
+ {acc:"gb",t:"Before we sign off, I need to know how you handle late tech log entries. If a defect is entered three days late, which month does it count in for reliability?"},
+ {acc:"in",t:"Actually the AOG was cleared yesterday night only, but your report still shows the aircraft as grounded. Can you explain the refresh schedule to the team?"}];
+const EVAL_TASKS=[
+ {k:"intro",t:"Giới thiệu bạn và dự án dữ liệu hiện tại",d:"Bạn là ai, làm gì, dự án đang xây gì, cho ai dùng. Nói 60–90 giây như mở đầu một cuộc họp với Airbus."},
+ {k:"explain",t:"Giải thích một chỉ số cho SME",d:"Chọn một chỉ số bạn làm (reliability, MTBUR, utilization, tỉ lệ hoàn thành task…): nó đo gì, tính thế nào, dữ liệu lấy từ đâu, và một vấn đề dữ liệu bạn từng gặp. 60–90 giây."},
+ {k:"interact",t:"Trả lời SME (nghe rồi đáp)",d:"Web đọc một câu của SME (giọng lạ, có số liệu). Hãy trả lời như trong họp: xác nhận lại số, hỏi lại chỗ chưa rõ, nói bước tiếp theo. Chỉ nghe được tối đa 2 lần."}];
+const EVAL_SCHEMA={type:"object",additionalProperties:false,required:["summary_vi","overall","criteria","listening","errors","progress","priorities","limitations_vi"],properties:{
+ summary_vi:{type:"string"},
+ overall:{type:"object",additionalProperties:false,required:["icao_level","limiting_criterion","cefr","ielts_speaking_band","confidence"],properties:{
+  icao_level:{type:"integer"},limiting_criterion:{type:"string"},cefr:{type:"string"},ielts_speaking_band:{type:"string"},confidence:{type:"string",enum:["low","medium","high"]}}},
+ criteria:{type:"array",items:{type:"object",additionalProperties:false,required:["criterion","icao_level","cefr","evidence","weaknesses","verdict_vi"],properties:{
+  criterion:{type:"string",enum:["pronunciation","structure","vocabulary","fluency","comprehension","interactions"]},icao_level:{type:"integer"},cefr:{type:"string"},
+  evidence:{type:"array",items:{type:"string"}},weaknesses:{type:"array",items:{type:"string"}},verdict_vi:{type:"string"}}}},
+ listening:{type:"object",additionalProperties:false,required:["verdict_vi","by_accent"],properties:{verdict_vi:{type:"string"},by_accent:{type:"array",items:{type:"object",additionalProperties:false,required:["accent","score","note_vi"],properties:{accent:{type:"string"},score:{type:"string"},note_vi:{type:"string"}}}}}},
+ errors:{type:"array",items:{type:"object",additionalProperties:false,required:["quote","correction","explanation_vi"],properties:{quote:{type:"string"},correction:{type:"string"},explanation_vi:{type:"string"}}}},
+ progress:{type:"object",additionalProperties:false,required:["verdict_vi","measured_changes"],properties:{verdict_vi:{type:"string"},measured_changes:{type:"array",items:{type:"string"}}}},
+ priorities:{type:"array",items:{type:"object",additionalProperties:false,required:["issue_vi","drill_vi","target_vi"],properties:{issue_vi:{type:"string"},drill_vi:{type:"string"},target_vi:{type:"string"}}}},
+ limitations_vi:{type:"array",items:{type:"string"}}}};
+const EVAL_SYSTEM=`You are a strict, certified language assessor: an ICAO Language Proficiency Requirements (LPR) rater (ICAO Doc 9835 rating scale) and an experienced CEFR / IELTS Speaking examiner. You assess a Vietnamese data engineer who works with aviation SMEs, Airbus and airlines (French, Indian, German, Spanish and British colleagues) on reliability, scheduled maintenance, utilization and configuration-in-parts data.
+
+Rating scale (summary of the ICAO holistic descriptors, levels 3/4/5; level 6 = expert, 1-2 = below elementary):
+- Pronunciation: L3 L1 influence frequently interferes with understanding. L4 L1 influence only sometimes interferes. L5 rarely interferes.
+- Structure: L3 basic structures not well controlled, errors often interfere with meaning. L4 basic structures controlled; complex structures attempted with errors that sometimes interfere. L5 basic structures consistently well controlled; complex structures attempted, errors rarely interfere.
+- Vocabulary: L3 range and accuracy often insufficient for work topics, paraphrase often fails. L4 range usually sufficient for common, concrete, work-related topics; can often paraphrase when lacking words in unusual situations. L5 sufficient for common, concrete and work topics; paraphrases consistently and successfully; vocabulary sometimes idiomatic.
+- Fluency: L3 produces stretches of language but phrasing and pausing often inappropriate, hesitations or slowness prevent effective communication, fillers sometimes distracting. L4 stretches at appropriate tempo; occasional loss of fluency on transition from rehearsed speech; uses discourse markers; fillers not distracting. L5 extended stretches with relative ease on familiar topics; may not vary speech flow as a stylistic device; appropriate discourse markers.
+- Comprehension: L3 often accurate on common, concrete, work topics when accent is sufficiently intelligible; may fail to understand in complications or unexpected turns. L4 mostly accurate on common, concrete, work topics when accent is sufficiently intelligible; comprehension slower in complications; may need clarification strategies. L5 accurate on common, concrete, work topics and mostly accurate with complications; can understand a range of accents.
+- Interactions: L3 responses sometimes immediate, appropriate and informative; can initiate and maintain exchanges with reasonable ease on familiar topics; inadequate with unexpected turns. L4 responses usually immediate, appropriate and informative; initiates and maintains exchanges even with unexpected turns; deals adequately with apparent misunderstandings by checking, confirming or clarifying. L5 responses immediate, appropriate and informative; manages the speaker/listener relationship effectively.
+Overall ICAO level = the LOWEST of the six criteria (this is the ICAO rule; never average). Also give a CEFR estimate per criterion and overall (A2, B1, B1+, B2, B2+, C1, C2), and an IELTS Speaking band estimate (e.g. "5.5") from the four IELTS criteria (fluency & coherence, lexical resource, grammatical range & accuracy, pronunciation).
+
+Hard rules:
+1. Evidence only. Every level and every weakness must cite evidence: a verbatim quote from the learner's transcripts (in English, in double quotes) or a named metric with its value. If there is no evidence for a criterion, say so and rate conservatively; lower the confidence.
+2. No flattery, no encouragement, no softeners ("great job", "impressive", "keep it up", "just", "a bit") unless a specific quoted fact justifies the statement. Strengths are allowed only as factual observations with evidence. Do not inflate: when between two levels, choose the lower one.
+3. The transcripts come from browser speech recognition, not audio. Do not count obvious recognition artifacts (homophones, missing punctuation, wrong capitalisation, split acronyms) as grammar errors. Pronunciation can only be inferred indirectly (recognition accuracy on known target sentences, words that are repeatedly misrecognised); say that explicitly and set its confidence accordingly.
+4. Listening is measured by dictation of unseen meeting lines in six accents and by the interaction task (did the reply address what the SME actually said, including numbers?). Report per accent.
+5. Progress: compare the first-period and last-period metrics given; state the measured change in numbers. If a change is within noise or there is no baseline, say "không đủ dữ liệu để kết luận tiến bộ".
+6. Errors: list up to 10 real language errors, most frequent and most damaging for meetings first, each with the exact quote, a corrected version, and a short Vietnamese explanation of the rule.
+7. Priorities: exactly 3, each tied to the limiting criterion or the biggest gap, each with a concrete drill that exists in Listen 30 / Talk Shop (dictation by accent, Thuật ngữ trong họp, role-play, Trình bày, Phát âm, Câu mẫu, rescue phrases) and a measurable target for the next 30 days.
+8. Write all explanations in Vietnamese (no English except quotes and terms). Be direct and specific. This is not an official ICAO/IELTS score; it is an estimate from limited evidence, and limitations_vi must list what could not be measured.`;
+function evalAvg(a){ a=a.filter(x=>x!=null&&!isNaN(x)); return a.length?Math.round(a.reduce((s,x)=>s+x,0)/a.length):null; }
+function evalShuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function evalListenItems(){
+  const lines=[]; (window.L30_MEETS||[]).forEach(m=>m.lines.forEach(([w,t])=>{ const n=t.split(/\s+/).length; if(n>=12&&n<=28) lines.push({t,acc:m.sp[w]||"us",who:w,mt:m.t}); }));
+  const out=[]; ["in","fr","de","es","gb","us"].forEach(a=>{ const c=evalShuffle(lines.filter(x=>x.acc===a))[0]; if(c) out.push(c); });
+  return evalShuffle(out);
+}
+let EV=null; // current exam in progress
+function evalEvidence(){
+  const t=today(), L=readL30();
+  const talks=S.talks||[], first=talks.slice(0,5), last=talks.slice(-5);
+  const m=(a,k)=>evalAvg(a.map(x=>x[k]));
+  const ph=Object.values(S.phr||{}), pr=Object.entries(S.pron||{}).filter(([k])=>/^\d+:\d+$/.test(k)).map(([,v])=>v);
+  const lines=[];
+  lines.push(`Practice days (both apps): ${practiceDays().size}. Total speaking time in Talk Shop: ${Math.round((S.secs||0)/60)} min.`);
+  lines.push(`Talk Shop talks: ${talks.length}. First 5 talks: avg ${m(first,"wpm")??"n/a"} wpm, ${m(first,"f")??"n/a"} fillers/talk, ${m(first,"c")??"n/a"}% target terms used. Last 5 talks: avg ${m(last,"wpm")??"n/a"} wpm, ${m(last,"f")??"n/a"} fillers/talk, ${m(last,"c")??"n/a"}% target terms.`);
+  lines.push(`Phrase drills (speech-recognition clarity vs model sentence): ${ph.length} phrases, avg best ${evalAvg(ph)??"n/a"}%, ${ph.filter(v=>v<70).length} still under 70%. Pronunciation drills: ${pr.length} items, avg best ${evalAvg(pr)??"n/a"}%, ${pr.filter(v=>v<70).length} under 70%.`);
+  const rv=Object.values(S.role||{}); lines.push(`Role-plays: ${rv.length} done, avg key-point coverage ${evalAvg(rv)??"n/a"}%.`);
+  const miss=Object.entries(S.miss||{}).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([w,n])=>`${w}(${n})`); if(miss.length) lines.push(`Words most often misrecognised in pronunciation/phrase drills (count): ${miss.join(", ")}.`);
+  if(L){
+    const days=L.days||{}, dict=n=>(days[n]&&days[n].dict||[]).filter(x=>x!=null);
+    const early=evalAvg([1,2,3,4,5,6,7].flatMap(dict)), late=evalAvg([24,25,26,27,28,29,30].flatMap(dict)), all=evalAvg(Object.keys(days).flatMap(n=>dict(n)));
+    lines.push(`Listen 30: ${Object.values(days).filter(d=>d.doneAt).length}/30 days finished. Dictation accuracy days 1-7: ${early??"n/a"}%, days 24-30: ${late??"n/a"}%, all days: ${all??"n/a"}%.`);
+    const meet=Object.entries((L.work||{}).meet||{}); if(meet.length) lines.push(`Listen 30 meeting comprehension quiz scores: ${meet.map(([k,v])=>k+" "+v+"%").join(", ")}.`);
+    const acc=(L.work||{}).acc||{}; const ae=Object.entries(acc).map(([a,v])=>`${ACCL[a]||a} ${v.ok}/${v.n}`); if(ae.length) lines.push(`Accent identification game hits: ${ae.join(", ")}.`);
+    const tq=Object.values(L.termQuiz||{}); if(tq.length) lines.push(`Aviation term quiz avg ${evalAvg(tq)}%. Terms heard inside meeting lines: ${(L.work||{}).mterm?L.work.mterm.last+"% last, "+L.work.mterm.best+"% best":"not done"}.`);
+    const cards=Object.values(L.cards||{}); lines.push(`Vocabulary cards: ${cards.length} total, ${cards.filter(c=>c.box>=3).length} remembered for good.`);
+  } else lines.push("Listen 30: no data on this device.");
+  const P=S.profile||{}; lines.push(`Learner profile: role "${P.role||"data engineer"}", self-assessed level ${P.level||"n/a"}, main difficulty "${P.pain||"n/a"}", colleagues' accents ${(P.accs||[]).map(a=>ACCL[a]||a).join(", ")||"n/a"}.`);
+  const prev=(S.evals||[]).slice(-1)[0];
+  if(prev&&prev.report&&prev.report.overall) lines.push(`Previous assessment on ${new Date(prev.at).toISOString().slice(0,10)}: ICAO ${prev.report.overall.icao_level} (limited by ${prev.report.overall.limiting_criterion}), CEFR ${prev.report.overall.cefr}, listening dictation ${prev.test&&prev.test.listenAvg!=null?prev.test.listenAvg+"%":"n/a"}, speaking ${prev.test&&prev.test.speakWpm?prev.test.speakWpm+" wpm":"n/a"}.`);
+  return lines.join("\n");
+}
+async function evalRecFirstLast(){
+  const all=(await recAll()).filter(r=>r.text&&r.text.split(" ").length>=8).sort((a,b)=>a.ts-b.ts);
+  if(all.length<4) return "";
+  const f=all.slice(0,2), l=all.slice(-2), row=r=>`[${new Date(r.ts).toISOString().slice(0,10)} · ${r.label||""}] "${r.text}"`;
+  return `Earliest saved practice transcripts:\n${f.map(row).join("\n")}\nLatest saved practice transcripts:\n${l.map(row).join("\n")}`;
+}
+function rEval(el){
+  const past=(S.evals||[]).slice().reverse(), days=practiceDays().size;
+  el.innerHTML=`<div class="stack"><div><h2>Đánh giá 30 ngày</h2><div class="muted small">Bài kiểm tra khoảng 12 phút: nghe chép 6 câu họp (6 giọng) và 3 phần nói. Claude chấm theo thang ICAO dùng trong hàng không (6 tiêu chí, mức chung = tiêu chí thấp nhất), kèm ước lượng CEFR và IELTS Speaking. Mọi nhận xét phải trích câu bạn nói hoặc số liệu, không khen chung chung.</div></div>
+   <div class="banner small stack" style="gap:4px"><b>Bạn đã luyện ${days} ngày.</b><span>${days<25?"Chưa đủ 30 ngày: kết quả lần này dùng làm mốc đầu (baseline). Làm lại sau 30 ngày để so sánh tiến bộ.":"Đủ dữ liệu để đánh giá cả quá trình."} Đây là ước lượng của AI, không phải chứng chỉ. AI chỉ đọc bản chép lời do máy nhận giọng tạo ra, không nghe âm thanh, nên phần phát âm chỉ suy luận gián tiếp.</span></div>
+   ${getKey()?"":`<div class="banner small">Cần API key Anthropic để AI chấm. Thêm key ở tab <a href="#mentor">Mentor</a>. Bạn vẫn làm bài trước được; kết quả bài làm được lưu lại.</div>`}
+   <div class="panel stack" id="ev-run"></div>
+   ${past.length?`<div class="panel stack"><h3>Các lần đánh giá trước</h3>${past.map((e,i)=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:8px"><span>${new Date(e.at).toLocaleDateString("vi-VN")} · ${e.report?`ICAO ${e.report.overall.icao_level} · CEFR ${esc(e.report.overall.cefr)} · IELTS ~${esc(e.report.overall.ielts_speaking_band)}`:"chưa chấm"}</span><button class="btn sm" data-evi="${past.length-1-i}">Xem</button></div>`).join("")}</div>`:""}
+   <div id="ev-report"></div></div>`;
+  el.querySelectorAll("[data-evi]").forEach(b=>b.onclick=()=>evalShow(el,(S.evals||[])[+b.dataset.evi]));
+  evalStep(el);
+}
+function evalStep(el){
+  const box=el.querySelector("#ev-run");
+  if(!EV){ box.innerHTML=`<h3>Bắt đầu bài kiểm tra</h3><ol class="small" style="margin:0;padding-left:18px"><li>Nghe 6 câu họp (Ấn, Pháp, Đức, Tây Ban Nha, Anh, Mỹ), mỗi câu nghe tối đa 2 lần, gõ lại.</li><li>Nói 3 phần, mỗi phần tối đa 90 giây.</li><li>Gửi cho Claude chấm (khoảng 1 phút).</li></ol><div class="small muted">Làm ở chỗ yên tĩnh, đeo tai nghe có micro nếu có. Không dừng giữa chừng để kết quả công bằng.</div><button class="btn primary" id="ev-start" style="align-self:flex-start">Bắt đầu</button>`;
+    box.querySelector("#ev-start").onclick=()=>{ EV={step:0,listen:evalListenItems(),answers:[],speak:[],sme:EVAL_SME[Math.floor(Math.random()*EVAL_SME.length)]}; evalStep(el); }; return; }
+  const nL=EV.listen.length;
+  if(EV.step<nL){
+    const it=EV.listen[EV.step]; let plays=0;
+    box.innerHTML=`<div class="row" style="justify-content:space-between"><span class="label">Phần nghe · câu ${EV.step+1}/${nL}</span><span class="chip">Giọng ${ACCL[it.acc]||it.acc}</span></div><div class="small muted">Bấm nghe (tối đa 2 lần), rồi gõ lại chính xác những gì bạn nghe được. Không đoán thì để trống chỗ đó.</div><div class="row"><button class="btn primary play" id="ev-play">Nghe (còn 2 lần)</button></div><textarea id="ev-in" rows="3" placeholder="Gõ câu bạn nghe được…"></textarea><button class="btn" id="ev-next" style="align-self:flex-start">Câu tiếp →</button>`;
+    const pb=box.querySelector("#ev-play");
+    pb.onclick=()=>{ if(plays>=2) return; plays++; pb.textContent=plays>=2?"Hết lượt nghe":"Nghe (còn 1 lần)"; if(plays>=2) pb.disabled=true; speak(it.t,1,it.acc); };
+    box.querySelector("#ev-next").onclick=()=>{ const typed=box.querySelector("#ev-in").value.trim(); const d=diffWords(it.t,typed||"-"); EV.answers.push({acc:it.acc,target:it.t,typed,score:typed?d.score:0,plays}); EV.step++; evalStep(el); };
+    return; }
+  const si=EV.step-nL;
+  if(si<EVAL_TASKS.length){
+    const T=EVAL_TASKS[si];
+    box.innerHTML=`<div class="row" style="justify-content:space-between"><span class="label">Phần nói · ${si+1}/${EVAL_TASKS.length}</span><span class="small muted">tối đa 90 giây</span></div><h3>${esc(T.t)}</h3><div class="small">${esc(T.d)}</div>${T.k==="interact"?`<div class="row"><button class="btn primary play" id="ev-sme">Nghe SME (còn 2 lần)</button><span class="chip">Giọng ${ACCL[EV.sme.acc]}</span></div>`:""}<div id="ev-sp"></div><div class="row"><button class="btn" id="ev-skip">Bỏ qua phần này</button></div>`;
+    if(T.k==="interact"){ let p=0; const b=box.querySelector("#ev-sme"); b.onclick=()=>{ if(p>=2) return; p++; EV.smePlays=p; b.textContent=p>=2?"Hết lượt nghe":"Nghe SME (còn 1 lần)"; if(p>=2) b.disabled=true; speak(EV.sme.t,1,EV.sme.acc); }; }
+    mountSpeak(box.querySelector("#ev-sp"),{continuous:true,maxSec:90,label:"Đánh giá: "+T.t,kind:"eval",onResult:(r)=>{ if(!r.text) return; EV.speak.push({task:T.k,prompt:T.t,text:r.text,dur:Math.round(r.dur),words:r.words,wpm:r.wpm,fillers:r.fillers}); EV.step++; setTimeout(()=>evalStep(el),900); }});
+    box.querySelector("#ev-skip").onclick=()=>{ EV.speak.push({task:T.k,prompt:T.t,text:"",dur:0,words:0,wpm:0,fillers:0,skipped:true}); EV.step++; evalStep(el); };
+    return; }
+  // done: save the raw test, then ask Claude
+  const test={answers:EV.answers,speak:EV.speak,sme:EV.sme,smePlays:EV.smePlays||0,listenAvg:evalAvg(EV.answers.map(a=>a.score)),speakWpm:evalAvg(EV.speak.filter(s=>s.words).map(s=>s.wpm))};
+  if(!S.evals) S.evals=[]; const rec={at:Date.now(),test,report:null}; S.evals.push(rec); if(S.evals.length>12) S.evals=S.evals.slice(-12); save(); EV=null;
+  box.innerHTML=`<h3>Đã xong bài làm</h3><div class="small">Nghe chép trung bình <b>${test.listenAvg??0}%</b> · nói trung bình <b>${test.speakWpm??0}</b> từ/phút.</div><div class="row"><button class="btn primary" id="ev-ai">Gửi Claude chấm chi tiết</button></div><div class="small muted" id="ev-msg"></div>`;
+  box.querySelector("#ev-ai").onclick=()=>evalAI(el,rec);
+}
+async function evalAI(el,rec){
+  const msg=el.querySelector("#ev-msg")||el.querySelector("#ev-report");
+  if(!getKey()){ msg.innerHTML='Cần API key: thêm ở tab <a href="#mentor">Mentor</a>, rồi mở lại tab Đánh giá và bấm "Chấm" ở lần đánh giá này.'; return; }
+  msg.textContent="Claude đang chấm theo thang ICAO, CEFR và IELTS… (khoảng 1–2 phút)";
+  const t=rec.test;
+  const exam=[`LISTENING DICTATION (unseen meeting lines, played at normal speed, max 2 plays each). Score = word match %:`,
+    ...t.answers.map((a,i)=>`${i+1}. [${ACCL[a.acc]||a.acc} accent, played ${a.plays}x] reference: "${a.target}" | learner typed: "${a.typed||"(blank)"}" | ${a.score}%`),
+    `Average: ${t.listenAvg??0}%.`,"",
+    `SPEAKING (browser speech-recognition transcripts, max 90 s each):`,
+    ...t.speak.map(s=>s.skipped?`- ${s.prompt}: skipped.`:`- ${s.prompt}${s.task==="interact"?` (SME said, ${ACCL[t.sme.acc]} accent, heard ${t.smePlays}x: "${t.sme.t}")`:""}: ${s.dur}s, ${s.words} words, ${s.wpm} wpm, ${s.fillers} fillers. Transcript: "${s.text}"`)].join("\n");
+  const hist=evalEvidence(), recs=await evalRecFirstLast();
+  try{
+    const m=await aiCall({system:EVAL_SYSTEM,schema:EVAL_SCHEMA,effort:"high",messages:[{role:"user",content:`Assess this learner. Today's exam:\n${exam}\n\nPractice history and metrics:\n${hist}\n${recs?"\n"+recs:""}\n\nReturn the assessment JSON.`}]});
+    if(m.stop_reason==="refusal") throw new Error("Claude không chấm được bài này.");
+    rec.report=JSON.parse(msgText(m)); save(); rEval(el); evalShow(el,rec);
+  }catch(e){ msg.innerHTML=`<span style="color:var(--bad)">${e instanceof SyntaxError?"Claude trả về dữ liệu lỗi, thử lại.":esc(aiErrorText(e))}</span> <button class="btn sm" id="ev-retry">Thử lại</button>`; const rb=el.querySelector("#ev-retry"); if(rb) rb.onclick=()=>evalAI(el,rec); }
+}
+const EVAL_CRIT={pronunciation:"Phát âm",structure:"Ngữ pháp (cấu trúc)",vocabulary:"Từ vựng",fluency:"Độ trôi chảy",comprehension:"Nghe hiểu",interactions:"Tương tác"};
+function evalShow(el,rec){
+  const out=el.querySelector("#ev-report"); if(!rec) return;
+  if(!rec.report){ out.innerHTML=`<div class="panel stack"><h3>Lần làm ${new Date(rec.at).toLocaleDateString("vi-VN")} chưa được chấm</h3><div class="small">Nghe chép ${rec.test.listenAvg??0}% · nói ${rec.test.speakWpm??0} từ/phút.</div><div class="row"><button class="btn primary" id="ev-ai2">Chấm bằng Claude</button></div><div class="small muted" id="ev-msg"></div></div>`; out.querySelector("#ev-ai2").onclick=()=>evalAI(el,rec); out.scrollIntoView({behavior:"smooth"}); return; }
+  const R=rec.report, O=R.overall, lv=n=>`<span class="chip ${n>=5?"ok":n>=4?"warn":"bad"} mono">ICAO ${n}</span>`;
+  out.innerHTML=`<div class="panel stack" style="gap:12px">
+   <div class="row" style="justify-content:space-between;align-items:flex-end"><div><span class="label">Kết quả ${new Date(rec.at).toLocaleDateString("vi-VN")}</span><h3 style="margin:2px 0">ICAO ${O.icao_level} · CEFR ${esc(O.cefr)} · IELTS Speaking ~${esc(O.ielts_speaking_band)}</h3><div class="small muted">Bị giới hạn bởi: ${esc(EVAL_CRIT[O.limiting_criterion]||O.limiting_criterion)} · độ tin cậy: ${({low:"thấp",medium:"trung bình",high:"cao"})[O.confidence]||O.confidence}. Mức 4 là mức tối thiểu ICAO yêu cầu cho liên lạc vô tuyến hàng không.</div></div><button class="btn sm" id="ev-dl">Tải báo cáo (.txt)</button></div>
+   <div class="small">${esc(R.summary_vi)}</div>
+   <div class="stack" style="gap:10px">${R.criteria.map(c=>`<div class="stack" style="gap:4px;border-top:1px solid var(--line);padding-top:10px"><div class="row" style="justify-content:space-between"><b>${esc(EVAL_CRIT[c.criterion]||c.criterion)}</b><span class="row" style="gap:6px">${lv(c.icao_level)}<span class="chip mono">${esc(c.cefr)}</span></span></div><div class="small">${esc(c.verdict_vi)}</div>${c.evidence.length?`<div class="small muted">Bằng chứng: ${c.evidence.map(esc).join(" · ")}</div>`:""}${c.weaknesses.length?`<ul class="small" style="margin:0;padding-left:18px">${c.weaknesses.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`:""}</div>`).join("")}</div>
+   <div class="stack" style="gap:6px;border-top:1px solid var(--line);padding-top:10px"><b>Nghe theo giọng</b><div class="small">${esc(R.listening.verdict_vi)}</div>${R.listening.by_accent.map(a=>`<div class="row small" style="justify-content:space-between;flex-wrap:nowrap;gap:10px"><span style="flex:none;width:110px">${esc(a.accent)} · <b class="mono">${esc(a.score)}</b></span><span class="muted" style="flex:1">${esc(a.note_vi)}</span></div>`).join("")}</div>
+   ${R.errors.length?`<div class="stack" style="gap:6px;border-top:1px solid var(--line);padding-top:10px"><b>Lỗi cụ thể cần sửa</b>${R.errors.map(e=>`<div class="small"><span style="color:var(--bad)">"${esc(e.quote)}"</span> → <span style="color:var(--good)">${esc(e.correction)}</span><div class="muted">${esc(e.explanation_vi)}</div></div>`).join("")}</div>`:""}
+   <div class="stack" style="gap:6px;border-top:1px solid var(--line);padding-top:10px"><b>Tiến bộ so với lúc đầu</b><div class="small">${esc(R.progress.verdict_vi)}</div>${R.progress.measured_changes.length?`<ul class="small" style="margin:0;padding-left:18px">${R.progress.measured_changes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</div>
+   <div class="stack" style="gap:6px;border-top:1px solid var(--line);padding-top:10px"><b>3 việc ưu tiên cho 30 ngày tới</b>${R.priorities.map((p,i)=>`<div class="small"><b>${i+1}. ${esc(p.issue_vi)}</b><div>Bài luyện: ${esc(p.drill_vi)}</div><div class="muted">Mục tiêu đo được: ${esc(p.target_vi)}</div></div>`).join("")}</div>
+   <div class="small muted" style="border-top:1px solid var(--line);padding-top:10px"><b>Giới hạn của đánh giá này:</b> ${R.limitations_vi.map(esc).join(" ")}</div></div>`;
+  out.querySelector("#ev-dl").onclick=()=>{ const txt=evalText(rec), a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain;charset=utf-8"})); a.download="danh-gia-tieng-anh-"+new Date(rec.at).toISOString().slice(0,10)+".txt"; a.click(); };
+  out.scrollIntoView({behavior:"smooth"});
+}
+function evalText(rec){
+  const R=rec.report, O=R.overall, L=[];
+  L.push(`ĐÁNH GIÁ TIẾNG ANH ${new Date(rec.at).toLocaleDateString("vi-VN")}`, `ICAO ${O.icao_level} (giới hạn bởi ${EVAL_CRIT[O.limiting_criterion]||O.limiting_criterion}) · CEFR ${O.cefr} · IELTS Speaking ~${O.ielts_speaking_band} · độ tin cậy ${O.confidence}`, "", R.summary_vi, "");
+  R.criteria.forEach(c=>{ L.push(`## ${EVAL_CRIT[c.criterion]||c.criterion}: ICAO ${c.icao_level}, CEFR ${c.cefr}`, c.verdict_vi); c.evidence.forEach(e=>L.push("  bằng chứng: "+e)); c.weaknesses.forEach(w=>L.push("  - "+w)); L.push(""); });
+  L.push("## Nghe theo giọng", R.listening.verdict_vi); R.listening.by_accent.forEach(a=>L.push(`  ${a.accent}: ${a.score} – ${a.note_vi}`));
+  L.push("", "## Lỗi cụ thể"); R.errors.forEach(e=>L.push(`  "${e.quote}" -> ${e.correction} (${e.explanation_vi})`));
+  L.push("", "## Tiến bộ", R.progress.verdict_vi); R.progress.measured_changes.forEach(x=>L.push("  - "+x));
+  L.push("", "## 3 việc ưu tiên"); R.priorities.forEach((p,i)=>L.push(`  ${i+1}. ${p.issue_vi} | Bài luyện: ${p.drill_vi} | Mục tiêu: ${p.target_vi}`));
+  L.push("", "## Giới hạn", ...R.limitations_vi.map(x=>"  - "+x));
+  L.push("", "## Bài làm: nghe chép"); rec.test.answers.forEach(a=>L.push(`  [${a.acc}] ${a.score}% | gốc: ${a.target} | bạn gõ: ${a.typed}`));
+  L.push("", "## Bài làm: nói"); rec.test.speak.forEach(s=>L.push(`  ${s.prompt} (${s.wpm} từ/phút, ${s.fillers} từ đệm): ${s.text||"(bỏ qua)"}`));
+  return L.join("\n");
+}
+
 /* ---------- Progress & settings ---------- */
 /* Last 5 weeks of practice from both apps: Talk Shop seconds spoken per day and Listen 30 days finished. */
 function practiceDays(){
@@ -1155,11 +1327,11 @@ function aiErrorText(e){
 }
 function waitSDK(){ return window.AIX?Promise.resolve():new Promise((res,rej)=>{ window.addEventListener("aix-ready",res,{once:true}); setTimeout(()=>rej(new Error("Không tải được thư viện Anthropic. Kiểm tra kết nối mạng.")),10000); }); }
 /* one streaming call; returns the final Message */
-async function aiCall({messages,onText,signal,system,model,schema}){
+async function aiCall({messages,onText,signal,system,model,schema,effort}){
   await waitSDK();
   const client=new window.AIX.Anthropic({apiKey:getKey(),dangerouslyAllowBrowser:true});
   model=model||S.aiModel||"claude-opus-5-5";
-  const output_config={effort:"low"}; if(schema) output_config.format={type:"json_schema",schema};
+  const output_config={effort:effort||"low"}; if(schema) output_config.format={type:"json_schema",schema};
   const base={model,max_tokens:64000,system:system||mentorSystem(),messages,output_config};
   const stream = model==="claude-haiku-5-5"
     ? client.messages.stream(base,{signal})
