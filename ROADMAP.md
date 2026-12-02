@@ -27,6 +27,7 @@ Autonomous development backlog. Each loop iteration: take the first unchecked it
 
 ## Done
 
+- [x] Talk Shop: microphone picker (Tiến độ → Cài đặt) with live level meter; chosen device used for recording and the mic test, falls back to default if unplugged; chip on every record button shows the current mic
 - [x] Talk Shop: tab "Đánh giá" — 12-min exam (dictation in 6 accents, 3 speaking tasks incl. SME interaction) + all practice metrics, rated by Claude (effort high, JSON schema) on the ICAO LPR scale (6 criteria, overall = lowest), with CEFR and IELTS Speaking estimates; evidence-only, no-flattery rules; history, .txt export. Listen 30 certificate links to it.
 - [x] Listen 30: Giọng thật tags links by accent (added Spanish sources) and shows "Cho giọng đồng nghiệp của bạn" from mixAccs
 - [x] Talk Shop: Listen 30 role-plays have accent filter chips (★ = profile colleague accent)
