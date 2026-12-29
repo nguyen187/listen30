@@ -1,12 +1,13 @@
 // Feedback button for dotEnglish 30 (home, Listen 30, Talk Shop).
 // Submissions go to Netlify Forms (form "feedback", declared in /index.html); Netlify stores them and emails the owner.
 // On GitHub Pages the same form is posted to the Netlify site.
+// Bottom-left: Netlify puts its "Powered by Netlify" badge in the bottom-right corner.
 (function () {
   const NETLIFY = "https://dotenglish-30.netlify.app/";
   const onNetlify = /netlify\.app$/.test(location.hostname);
   const app = /\/speak\//.test(location.pathname) ? "Talk Shop" : /\/listen\//.test(location.pathname) ? "Listen 30" : "Trang chủ";
   const css = `
-#fb-btn{position:fixed;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:9998;border:0;border-radius:999px;padding:10px 16px;
+#fb-btn{position:fixed;left:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:9998;border:0;border-radius:999px;padding:10px 16px;
   font:600 14px system-ui,-apple-system,"Segoe UI",sans-serif;background:#ff5a1f;color:#1a0d06;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
 #fb-btn:focus-visible{outline:3px solid #1a0d06;outline-offset:2px}
 #fb-dlg{border:0;border-radius:14px;padding:0;width:min(440px,calc(100vw - 32px));background:#fff;color:#1a0d06;box-shadow:0 10px 40px rgba(0,0,0,.35)}
