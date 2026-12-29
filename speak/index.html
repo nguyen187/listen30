@@ -1664,7 +1664,7 @@ function shareCard(el){
   stats.forEach(([k,v],i)=>{ const x=78+(i%3)*360, y=255+Math.floor(i/3)*170;
     g.fillStyle="#16201d"; g.fillRect(x,y,330,140); g.fillStyle=mut; g.font="600 22px 'Be Vietnam Pro', sans-serif"; g.fillText(k.toUpperCase(),x+24,y+42);
     g.fillStyle=i===0||i===3?acc:ink; g.font="700 54px 'Barlow Condensed', sans-serif"; g.fillText(v,x+24,y+108); });
-  g.fillStyle=mut; g.font="400 20px 'JetBrains Mono', monospace"; g.fillText("nguyen187.github.io/listen30",78,600);
+  g.fillStyle=mut; g.font="400 20px 'JetBrains Mono', monospace"; g.fillText((/github\.io$|netlify\.app$/.test(location.hostname)?location.host+location.pathname.replace(/speak\/?.*$/,""):"nguyen187.github.io/listen30/").replace(/\/$/,""),78,600);
   const msg=el.querySelector("#sc-msg");
   el.querySelector("#sc-dl").onclick=()=>{ const a=document.createElement("a"); a.href=cv.toDataURL("image/png"); a.download="tien-do-tieng-anh.png"; document.body.appendChild(a); a.click(); a.remove(); };
   el.querySelector("#sc-copy").onclick=()=>{ cv.toBlob(async b=>{ try{ await navigator.clipboard.write([new ClipboardItem({"image/png":b})]); msg.textContent="Đã sao chép ảnh. Dán (Cmd/Ctrl+V) vào Teams."; }catch(e){ msg.textContent="Trình duyệt không cho sao chép ảnh. Dùng nút Tải ảnh PNG."; } },"image/png"); };
@@ -1756,7 +1756,7 @@ applyTheme();
 const warn=[]; if(!SR) warn.push("Trình duyệt này không có nhận dạng giọng nói, nên chỉ ghi âm được mà không chấm được. Hãy mở bằng Chrome hoặc Edge.");
 if(!navigator.mediaDevices||!window.MediaRecorder) warn.push("Trình duyệt không hỗ trợ ghi âm.");
 if(warn.length){ const w=document.getElementById("warn"); w.textContent=warn.join(" "); w.hidden=false; }
-if("serviceWorker" in navigator && /github\.io$/.test(location.hostname)){ navigator.serviceWorker.register("../sw.js",{scope:"../"}).catch(()=>{}); }
+if("serviceWorker" in navigator && /github\.io$|netlify\.app$/.test(location.hostname)){ navigator.serviceWorker.register("../sw.js",{scope:"../"}).catch(()=>{}); }
 function netNote(){ const w=document.getElementById("warn"); if(!w) return; if(!navigator.onLine){ w.textContent="Bạn đang ngoại tuyến. Nghe mẫu và ghi âm vẫn dùng được; chấm điểm bằng nhận dạng giọng nói và Mentor AI cần Internet."; w.hidden=false; } }
 window.addEventListener("offline",netNote); window.addEventListener("online",()=>location.reload()); netNote();
 readHash(); if(view==="today"&&!openDay) openDay=curDay(); render(); renderTour(0);
