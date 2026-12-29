@@ -57,6 +57,11 @@ li{margin:2px 0}
 </style>
 </head>
 <body>
+<!-- Netlify Forms reads this hidden form at deploy time; feedback.js posts to it. -->
+<form name="feedback" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input name="type"><textarea name="message"></textarea><input name="contact"><input name="bot-field">
+  <input name="app"><input name="page"><input name="browser"><input name="size">
+</form>
 <main>
   <div class="brand"><img src="logo.svg" alt=""><b>dot<span>English</span></b></div>
   <h1>Luyện tiếng Anh 30 ngày</h1>
@@ -104,5 +109,6 @@ li{margin:2px 0}
   if ("serviceWorker" in navigator && /github\.io$|netlify\.app$/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
 </script>
+<script src="feedback.js?v=1" defer></script>
 </body>
 </html>

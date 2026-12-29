@@ -28,6 +28,7 @@ Autonomous development backlog. Each loop iteration: take the first unchecked it
 
 ## Done
 
+- [x] Feedback: "Góp ý" button on home, Listen 30 and Talk Shop (feedback.js) → Netlify Forms form "feedback" (declared hidden in index.html, honeypot); GitHub Pages copy posts to the Netlify site; owner gets an email per submission
 - [x] dotEnglish 30: home page at / to pick Listen (Listen 30, moved to /listen/) or Speak (Talk Shop, /speak/); dotEnglish logo and favicon on all pages, home link in both apps; deployed on Netlify (auto-deploy from main) as well as GitHub Pages
 - [x] Public use: learner character renamed Alex everywhere (meetings, role-plays, life track); Mentor and assessment prompts use the learner's own profile instead of the owner's job; Talk Shop subtitle generic; GitHub copy no longer links to the owner's private Claude artifact
 - [x] Talk Shop: second 30-day track "Đời sống" (speak/life.js): 30 everyday topics in 4 weeks, each with 5 phrases, a 3-turn role-play in a named accent, a 1-minute talk with outline and model; own progress (S.lifeDays), switch on Hôm nay; AI feedback judges it as everyday English, no SME Q&A
