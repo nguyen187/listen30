@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Talk Shop</title>
+<title>Talk Shop · dotEnglish</title>
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
 <meta name="description" content="Luyện nói tiếng Anh 30 ngày cho công việc và đời sống: câu mẫu, nhập vai cuộc họp, trình bày, phát âm. Có thu âm và chấm bằng nhận dạng giọng nói.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -138,7 +139,8 @@ select,textarea,input[type=text]{font:inherit;color:var(--ink);background:var(--
         <button class="tab" data-view="eval">Đánh giá</button>
       </nav>
       <button class="btn sm ghost" id="theme-btn">Sáng / Tối</button>
-      <a class="btn sm ghost" href="../">Listen 30 ↗</a>
+      <a class="btn sm ghost" id="home-link" href="../" title="Trang chủ dotEnglish" style="display:inline-flex;align-items:center;gap:6px"><img src="../logo.svg" alt="" width="18" height="18">dotEnglish</a>
+      <a class="btn sm ghost" href="../listen/">Listen 30 ↗</a>
       <a class="btn sm ghost" id="cloud-badge" hidden></a>
     </div>
   </header>
@@ -1240,14 +1242,14 @@ function analyze(){
   // listening (Listen 30)
   if(l30){
     if(l30.dictAvg!=null) diag.push([l30.dictAvg>=85?"ok":l30.dictAvg>=65?"warn":"bad","Nghe chép chính tả (Listen 30)",`${l30.dictAvg}%`]);
-    if(l30.due>0) acts.push({p:58,m:5,t:`Ôn ${l30.due} thẻ từ vựng đến hạn`,why:"Thẻ đến hạn mà không ôn sẽ quên. Mất 5 phút.",href:"../#srs"});
+    if(l30.due>0) acts.push({p:58,m:5,t:`Ôn ${l30.due} thẻ từ vựng đến hạn`,why:"Thẻ đến hạn mà không ôn sẽ quên. Mất 5 phút.",href:"../listen/#srs"});
     const accs=P.accs||[]; if(accs.length){ const ids={in:["aog","otp","dq","kick","relrev","utg","shop","gov","warr","audit"],fr:["aog","sb","kick","smp","gov","warr"],de:["pdm","cfg","shop","sec"],es:["sb","lease","smp","fleet"]};
       const want=[...new Set(accs.flatMap(a=>ids[a]||[]))]; const weak=want.filter(id=>(l30.meet[id]??0)<80);
-      if(weak.length) acts.push({p:P.pain==="listen"?93:64,m:8,t:`Nghe họp mô phỏng giọng ${accs.map(a=>ACCL[a]).join(", ")}`,why:`${weak.length} cuộc họp có giọng đồng nghiệp của bạn chưa đạt 80%.`,href:"../#work"}); }
-    const mt=(L&&L.work&&L.work.mterm)||null; if(mt&&mt.last<70) acts.push({p:P.pain==="listen"?84:60,m:6,t:"Listen 30: Thuật ngữ trong họp",why:`Lần gần nhất bạn bắt được ${mt.last}% thuật ngữ khi nghe trong câu họp. Thuật ngữ nghe nhanh trong câu khó hơn đứng riêng, cần luyện thêm.`,href:"../#gym-mterm"});
+      if(weak.length) acts.push({p:P.pain==="listen"?93:64,m:8,t:`Nghe họp mô phỏng giọng ${accs.map(a=>ACCL[a]).join(", ")}`,why:`${weak.length} cuộc họp có giọng đồng nghiệp của bạn chưa đạt 80%.`,href:"../listen/#work"}); }
+    const mt=(L&&L.work&&L.work.mterm)||null; if(mt&&mt.last<70) acts.push({p:P.pain==="listen"?84:60,m:6,t:"Listen 30: Thuật ngữ trong họp",why:`Lần gần nhất bạn bắt được ${mt.last}% thuật ngữ khi nghe trong câu họp. Thuật ngữ nghe nhanh trong câu khó hơn đứng riêng, cần luyện thêm.`,href:"../listen/#gym-mterm"});
     const wk=l30Weakest(); if(wk&&wk.v<80){ const an=ACCL[wk.a]||wk.a; acts.push({p:(P.pain==="listen"?90:66)+(80-wk.v)/10,m:8,t:`Nhập vai với đồng nghiệp giọng ${an}`,why:`Listen 30 cho thấy giọng ${an} là giọng bạn nghe yếu nhất (${wk.v}%). Nói chuyện với nhân vật giọng này để quen tai và luyện hỏi lại.`,go:()=>{sel.roleSet="l30"; delete sel.l30i; go("role");}}); diag.push([wk.v>=65?"warn":"bad",`Nghe giọng ${an} (Listen 30)`,`${wk.v}%`]); }
-    acts.push({p:P.pain==="listen"?88:50,m:15,t:`Listen 30: ngày ${l30.next}, phần chép chính tả`,why:l30.dictAvg==null?"Chưa có điểm nghe. Nghe tốt thì mới nói đúng lúc trong họp.":`Đã xong ${l30.done}/30 ngày.`,href:"../#day-"+l30.next});
-  } else acts.push({p:P.pain==="listen"?90:45,m:15,t:"Bắt đầu Listen 30 ngày 1",why:"Chưa có dữ liệu nghe. Nghe và nói cần đi cùng nhau.",href:"../#day-1"});
+    acts.push({p:P.pain==="listen"?88:50,m:15,t:`Listen 30: ngày ${l30.next}, phần chép chính tả`,why:l30.dictAvg==null?"Chưa có điểm nghe. Nghe tốt thì mới nói đúng lúc trong họp.":`Đã xong ${l30.done}/30 ngày.`,href:"../listen/#day-"+l30.next});
+  } else acts.push({p:P.pain==="listen"?90:45,m:15,t:"Bắt đầu Listen 30 ngày 1",why:"Chưa có dữ liệu nghe. Nghe và nói cần đi cùng nhau.",href:"../listen/#day-1"});
   // newer drills
   const sk=(P.sits||[]);
   if(P.pain==="listen"||(P.accs||[]).some(x=>x==="in"||x==="fr")) acts.push({p:P.pain==="listen"?80:60,m:4,t:"Phản xạ hỏi lại khi nghe không kịp",why:"Luyện bật ra câu hỏi lại trong vài giây, thay vì im lặng hoặc đoán.",go:()=>{ go("role"); setTimeout(()=>{ const d=document.getElementById("rescue"); if(d){ d.open=true; d.scrollIntoView({behavior:"smooth"}); } },50); }});

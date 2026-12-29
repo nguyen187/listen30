@@ -1,4 +1,4 @@
-<title>Listen 30</title>
+<title>Listen 30 · dotEnglish</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -206,6 +206,7 @@ input[type=text]:focus,select:focus{border-color:var(--accent);outline:none}
     </nav>
     <button class="btn sm ghost" id="theme-btn" title="Đổi sáng / tối" aria-label="Đổi sáng hoặc tối">Tự động</button>
     <a class="btn sm ghost" id="cloud-badge" hidden></a>
+    <a class="btn sm ghost" id="home-link" hidden href="../" title="Trang chủ dotEnglish" style="display:inline-flex;align-items:center;gap:6px"><img src="../logo.svg" alt="" width="18" height="18">dotEnglish</a>
     <a class="btn sm" id="ts-link" href="https://nguyen187.github.io/listen30/speak/" target="_blank" rel="noopener">Luyện nói: Talk Shop ↗</a>
   </header>
   <div class="tape" id="tape" aria-label="30 ngày"></div>
@@ -1489,7 +1490,7 @@ function certHTML(){
   const cell=(k,a,b)=>`<div class="kpi"><span class="label">${k}</span><b class="mono">${b??"–"}</b><span class="small muted">${a!=null?"lúc đầu: "+a:""}</span></div>`;
   return `<div class="panel stack" style="${done>=30?"border-color:var(--good)":""}"><div class="row" style="justify-content:space-between"><h3>${done>=30?"Chứng nhận hoàn thành Listen 30":"Chứng nhận cuối khoá"}</h3><span class="chip ${done>=30?"ok":""}">${done>=30?"Đã hoàn thành":`Còn ${30-done} ngày`}</span></div>
    <div class="small muted">${done>=30?"Bạn đã đi hết 30 ngày. Đây là thay đổi của bạn từ tuần đầu đến tuần cuối. Chụp lại và giữ thói quen nghe 30 phút mỗi ngày.":"Khi xong cả 30 ngày, trang này so sánh kết quả tuần đầu với tuần cuối. Bên dưới là số liệu hiện tại."}</div>
-   <div class="kpis">${cell("Chép chính tả",w1!=null?w1+"%":null,w4!=null?w4+"%":(w1!=null?"đang học":null))}${cell("Tốc độ nghe",firstSp!=null?"×"+firstSp.toFixed(1):null,bestSp!=null?"×"+bestSp.toFixed(1):null)}${cell("Từ đã thuộc",null,words)}${cell("Họp mô phỏng",null,meets)}</div>${/github\.io$|netlify\.app$/.test(location.hostname)?`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:10px"><span class="small">Muốn biết chính xác trình độ? Làm bài đánh giá 12 phút: Claude chấm theo thang ICAO hàng không, CEFR và IELTS, có trích dẫn lỗi cụ thể.</span><a class="btn sm primary" href="speak/#eval">Đánh giá bằng AI ↗</a></div>`:""}</div>`;
+   <div class="kpis">${cell("Chép chính tả",w1!=null?w1+"%":null,w4!=null?w4+"%":(w1!=null?"đang học":null))}${cell("Tốc độ nghe",firstSp!=null?"×"+firstSp.toFixed(1):null,bestSp!=null?"×"+bestSp.toFixed(1):null)}${cell("Từ đã thuộc",null,words)}${cell("Họp mô phỏng",null,meets)}</div>${/github\.io$|netlify\.app$/.test(location.hostname)?`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:10px"><span class="small">Muốn biết chính xác trình độ? Làm bài đánh giá 12 phút: Claude chấm theo thang ICAO hàng không, CEFR và IELTS, có trích dẫn lỗi cụ thể.</span><a class="btn sm primary" href="../speak/#eval">Đánh giá bằng AI ↗</a></div>`:""}</div>`;
 }
 function renderStats(el){
   const done=DAYS.filter((_,i)=>dayProgress(i+1)===need(i+1)).length;
@@ -1550,7 +1551,7 @@ function renderSetup(el){
    <div class="panel stack"><h3>Dữ liệu</h3><p class="muted small" style="margin:0">Tiến độ được lưu trên trình duyệt này${cloud?" và đồng bộ riêng tư vào tài khoản Claude của bạn":""}.</p>
     <div class="stack" style="gap:8px">
      ${ON_PAGES&&window.CloudSync?`<div class="stack" style="gap:6px"><b>Tài khoản</b><div id="cloud-acct"></div></div>`:""}
-     ${ON_PAGES?"":`<div class="banner small stack" style="gap:6px"><b>Bạn đang dùng ${ON_PAGES?"bản GitHub":"bản trên Claude"}.</b><span>${ON_PAGES?"Tiến độ lưu trong trình duyệt này. Bản GitHub có ghi âm, phát YouTube và dùng được khi mất mạng.":"Tiến độ lưu trong trình duyệt và đồng bộ riêng vào tài khoản Claude của bạn. Bản trên Claude có AI giải thích lỗi không cần API key."}</span><span>Hai bản không tự đồng bộ với nhau. Để chuyển: bấm nút dưới đây (mã tiến độ được sao chép), mở bản kia, vào Cài đặt → "Nhập bằng cách dán mã".</span><div class="row"><button class="btn sm primary" id="io-move">Sao chép mã và mở ${ON_PAGES?"bản trên Claude":"bản GitHub"}</button><a class="btn sm ghost" href="${ON_PAGES?"https://claude.ai/artifact/PFFtUErYMHeMGTzuHqe2ig#setup":"https://nguyen187.github.io/listen30/#setup"}" target="_blank" rel="noopener">Chỉ mở bản kia ↗</a></div></div>`}
+     ${ON_PAGES?"":`<div class="banner small stack" style="gap:6px"><b>Bạn đang dùng ${ON_PAGES?"bản GitHub":"bản trên Claude"}.</b><span>${ON_PAGES?"Tiến độ lưu trong trình duyệt này. Bản GitHub có ghi âm, phát YouTube và dùng được khi mất mạng.":"Tiến độ lưu trong trình duyệt và đồng bộ riêng vào tài khoản Claude của bạn. Bản trên Claude có AI giải thích lỗi không cần API key."}</span><span>Hai bản không tự đồng bộ với nhau. Để chuyển: bấm nút dưới đây (mã tiến độ được sao chép), mở bản kia, vào Cài đặt → "Nhập bằng cách dán mã".</span><div class="row"><button class="btn sm primary" id="io-move">Sao chép mã và mở ${ON_PAGES?"bản trên Claude":"bản GitHub"}</button><a class="btn sm ghost" href="${ON_PAGES?"https://claude.ai/artifact/PFFtUErYMHeMGTzuHqe2ig#setup":"https://nguyen187.github.io/listen30/listen/#setup"}" target="_blank" rel="noopener">Chỉ mở bản kia ↗</a></div></div>`}
      <div class="small muted">Chuyển tiến độ sang máy khác: xuất ở máy này, rồi nhập ở máy kia (dán mã hoặc chọn file).</div>
      <div class="row"><button class="btn sm" id="io-exp">Xuất tiến độ</button><label class="btn sm" for="io-file">Nhập từ file</label><input type="file" id="io-file" accept=".json,application/json,text/plain" hidden><button class="btn sm" id="io-paste">Nhập bằng cách dán mã</button></div>
      <div id="io-area"></div>
@@ -2282,7 +2283,7 @@ function renderReal(el){
   el.querySelector("#rl-yt-go").onclick=async()=>{
     const id=ytId(el.querySelector("#rl-yt").value); if(!id){ msg.textContent="Link YouTube không hợp lệ. Dán link dạng youtube.com/watch?v=… hoặc youtu.be/…"; return; }
     msg.textContent="Đang mở video…";
-    try{ await loadYT(); }catch(e){ msg.innerHTML=`Trang này không nhúng được YouTube. Mở bản web tại <a href="${WEB_BASE}#real" target="_blank" rel="noopener">bản web</a> để dùng tính năng này, hoặc tải file audio lên.`; return; }
+    try{ await loadYT(); }catch(e){ msg.innerHTML=`Trang này không nhúng được YouTube. Mở bản web tại <a href="${WEB_BASE}listen/#real" target="_blank" rel="noopener">bản web</a> để dùng tính năng này, hoặc tải file audio lên.`; return; }
     stage.innerHTML='<div id="rl-ytbox" style="aspect-ratio:16/9;max-width:100%;width:640px"></div>';
     const yp=new YT.Player("rl-ytbox",{videoId:id,width:"100%",height:"100%",playerVars:{rel:0,playsinline:1},events:{onReady:()=>{ msg.textContent="Sẵn sàng."; attach({play:()=>yp.playVideo(),pause:()=>yp.pauseVideo(),paused:()=>yp.getPlayerState()!==1,time:()=>yp.getCurrentTime(),dur:()=>yp.getDuration(),seek:t=>yp.seekTo(t,true),rate:r=>yp.setPlaybackRate(r)}); }}});
   };
@@ -2432,8 +2433,8 @@ In Vietnamese, in at most 5 short bullet points: which words they missed or mish
 
 /* =============================== EXPORT / IMPORT =============================== */
 const ON_PAGES = /github\.io$|netlify\.app$/.test(location.hostname);
-const WEB_BASE = ON_PAGES ? location.origin + location.pathname.replace(/[^/]*$/,"") : "https://nguyen187.github.io/listen30/";
-{ const tl=document.getElementById("ts-link"); if(tl&&ON_PAGES){ tl.href="speak/"; tl.removeAttribute("target"); } }
+const WEB_BASE = ON_PAGES ? location.origin + location.pathname.replace(/listen\/[^/]*$/,"").replace(/[^/]*$/,"") : "https://nguyen187.github.io/listen30/";
+{ const tl=document.getElementById("ts-link"); if(tl&&ON_PAGES){ tl.href="../speak/"; tl.removeAttribute("target"); } const hl=document.getElementById("home-link"); if(hl&&ON_PAGES) hl.hidden=false; }
 function exportCode(){ return JSON.stringify({app:"listen30",exportedAt:new Date().toISOString(),listen30:S}); }
 function parseImport(txt){
   const j=JSON.parse(txt);
@@ -2443,7 +2444,7 @@ function parseImport(txt){
 }
 function bindIO(el){
   const area=el.querySelector("#io-area"); if(!area) return;
-  const mv=el.querySelector("#io-move"); if(mv) mv.onclick=async()=>{ const code=exportCode(); const url=ON_PAGES?"https://claude.ai/artifact/PFFtUErYMHeMGTzuHqe2ig#setup":"https://nguyen187.github.io/listen30/#setup";
+  const mv=el.querySelector("#io-move"); if(mv) mv.onclick=async()=>{ const code=exportCode(); const url=ON_PAGES?"https://claude.ai/artifact/PFFtUErYMHeMGTzuHqe2ig#setup":"https://nguyen187.github.io/listen30/listen/#setup";
     let ok=false; try{ await navigator.clipboard.writeText(code); ok=true; }catch(e){}
     if(ok){ area.innerHTML=`<div class="small" style="color:var(--good)">Đã sao chép mã. Ở trang vừa mở, vào Cài đặt → "Nhập bằng cách dán mã", dán rồi bấm Kiểm tra mã. Nếu trang không tự mở: <a href="${url}" target="_blank" rel="noopener">mở ở đây ↗</a></div>`; const a=document.createElement("a"); a.href=url; a.target="_blank"; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove(); }
     else el.querySelector("#io-exp").click(); };
@@ -2490,7 +2491,7 @@ applyTheme();
 if(!hasTTS) document.getElementById("tts-warn").hidden=false;
 readHash();
 if(view==="today" && !openDay) openDay=currentDay();
-if("serviceWorker" in navigator && /github\.io$|netlify\.app$/.test(location.hostname)){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+if("serviceWorker" in navigator && /github\.io$|netlify\.app$/.test(location.hostname)){ navigator.serviceWorker.register("../sw.js",{scope:"../"}).catch(()=>{}); }
 render();
 initCloud(); renderTour(0);
 </script>
