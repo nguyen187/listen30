@@ -27,6 +27,7 @@ Autonomous development backlog. Each loop iteration: take the first unchecked it
 
 ## Done
 
+- [x] Talk Shop: second 30-day track "Đời sống" (speak/life.js): 30 everyday topics in 4 weeks, each with 5 phrases, a 3-turn role-play in a named accent, a 1-minute talk with outline and model; own progress (S.lifeDays), switch on Hôm nay; AI feedback judges it as everyday English, no SME Q&A
 - [x] Talk Shop: Brave fix — Brave blocks the speech service so recording stopped at once; now defaults to "Chỉ ghi âm" in Brave, and any instant network/service error mid-take keeps recording (stop by tapping again, 90 s cap) instead of ending
 - [x] Talk Shop: microphone picker (Tiến độ → Cài đặt) with live level meter; chosen device used for recording and the mic test, falls back to default if unplugged; chip on every record button shows the current mic
 - [x] Talk Shop: tab "Đánh giá" — 12-min exam (dictation in 6 accents, 3 speaking tasks incl. SME interaction) + all practice metrics, rated by Claude (effort high, JSON schema) on the ICAO LPR scale (6 criteria, overall = lowest), with CEFR and IELTS Speaking estimates; evidence-only, no-flattery rules; history, .txt export. Listen 30 certificate links to it.

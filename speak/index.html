@@ -150,6 +150,7 @@ select,textarea,input[type=text]{font:inherit;color:var(--ink);background:var(--
 </div>
 
 <script src="../meetings.js?v=2"></script>
+<script src="life.js?v=1"></script>
 <script src="../config.js?v=2"></script>
 <script src="../sync.js?v=10"></script>
 <script type="module">
@@ -342,12 +343,17 @@ PRON.push({t:"Cặp âm dễ nhầm",d:"Nói đúng từ được yêu cầu. N�
 /* =============================== STATE =============================== */
 const LS="talkshop.v1";
 const today=()=>{ const d=new Date(); return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000); };
-function blank(){ return {days:{},talks:[],phr:{},pron:{},role:{},customRoles:[],miss:{},seen:{},theme:null,voice:{},recLang:"en-US",secs:0}; }
+function blank(){ return {track:"work",lifeDays:{},lifephr:{},lifeRole:{},days:{},talks:[],phr:{},pron:{},role:{},customRoles:[],miss:{},seen:{},theme:null,voice:{},recLang:"en-US",secs:0}; }
 let S=blank(); try{ const r=localStorage.getItem(LS); if(r) S=Object.assign(blank(),JSON.parse(r)); }catch(e){}
 function save(){ S.updatedAt=Date.now(); try{ localStorage.setItem(LS,JSON.stringify(S)); }catch(e){} if(window.CloudSync) window.CloudSync.queue(); }
 const TASKS=[["warm","Khởi động: câu mẫu","Nói 5 câu theo chủ đề hôm nay"],["pron","Phát âm","4 câu luyện âm khó"],["role","Nhập vai cuộc họp","Đối đáp với đồng nghiệp ảo"],["talk","Trình bày tự do","Nói liền một mạch có bấm giờ"]];
-function D(n){ if(!S.days[n]) S.days[n]={t:{},c:{}}; return S.days[n]; }
-function prog(n){ const d=S.days[n]; return d?TASKS.filter(([k])=>d.t[k]).length:0; }
+/* Two 30-day tracks: "work" (aviation data meetings) and "life" (everyday topics, speak/life.js). Each keeps its own days. */
+const LIFE=window.LIFE||[], isLife=()=>S.track==="life"&&LIFE.length===30;
+const dayStore=()=>{ if(!isLife()) return S.days; if(!S.lifeDays) S.lifeDays={}; return S.lifeDays; };
+function D(n){ const ds=dayStore(); if(!ds[n]) ds[n]={t:{},c:{}}; return ds[n]; }
+function prog(n){ const d=dayStore()[n]; return d?TASKS.filter(([k])=>d.t[k]).length:0; }
+function lifeRole(n){ const L=LIFE[n-1]; return {id:"life"+n,life:1,t:L.t,who:L.r.who,acc:L.r.acc,ctx:L.r.ctx,turns:L.r.turns.flatMap(([p,y,m,k])=>[{p},{y,m,k}])}; }
+function lifeTalk(n){ const L=LIFE[n-1]; return {t:L.t,life:1,sec:60,st:L.s.st,k:L.s.k,m:L.s.m}; }
 function curDay(){ for(let n=1;n<=30;n++) if(prog(n)<TASKS.length) return n; return 30; }
 function mark(n,k){ const d=D(n); if(d.t[k]) return; d.t[k]=true; save(); renderStrip(); const tr=document.getElementById("tr-"+k); if(tr){ tr.classList.add("isdone"); const c=tr.querySelector(".tstate"); c.className="chip ok tstate"; c.textContent="Xong"; } }
 const plan=n=>({phr:(n-1)%PHRASES.length, pron:(n-1)%PRON.length, role:(n-1)%ROLES.length, talk:(n-1)%TALKS.length});
@@ -570,19 +576,21 @@ function sayList(el,items,{acc="us",onEach,key,keyIndex}={}){
 
 /* ---------- Today ---------- */
 function rToday(el){
-  const n=openDay||curDay(); openDay=n; const p=plan(n), d=D(n);
+  const n=openDay||curDay(); openDay=n; const p=plan(n), d=D(n), life=isLife(), L=life?LIFE[n-1]:null;
   const first=TASKS.findIndex(([k])=>!d.t[k]);
-  el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="label">Ngày ${n} / 30 · khoảng 25 phút</div><h2>${esc(ROLES[p.role].t)} · ${esc(PHRASES[p.phr].t)}</h2></div><div class="row"><span class="score mono">${prog(n)}/4</span>${n>1?`<button class="btn sm ghost" data-go="${n-1}">← ${n-1}</button>`:""}${n<30?`<button class="btn sm ghost" data-go="${n+1}">${n+1} →</button>`:""}</div></div>
-  <p class="muted small explain">Nói to, như đang họp thật. Đừng đọc thầm. Máy chấm dựa trên những gì nó nghe được: nếu máy hiểu, đồng nghiệp người Ấn, Pháp, Đức cũng sẽ hiểu.</p>
-  <div class="stack">${TASKS.map(([k,t,s],i)=>`<details class="track ${d.t[k]?"isdone":""}" id="tr-${k}" ${i===first?"open":""}><summary><span class="tno">${i+1}</span><span><b>${t}</b><div class="small muted">${s}</div></span><span class="chip tstate ${d.t[k]?"ok":""}">${d.t[k]?"Xong":"Chưa"}</span></summary><div class="tbody" id="tb-${k}"></div></details>`).join("")}</div>`;
+  el.innerHTML=`<div class="row" style="gap:6px;margin-bottom:10px"><span class="small muted">Lộ trình 30 ngày:</span><button class="btn sm ${life?"":"primary"}" data-track="work">Công việc · hàng không, dữ liệu</button><button class="btn sm ${life?"primary":""}" data-track="life">Đời sống · chủ đề hằng ngày</button></div>
+  <div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="label">${life?esc(window.LIFE_WEEKS[Math.min(3,Math.floor((n-1)/7))])+" · ":""}Ngày ${n} / 30 · khoảng 25 phút</div><h2>${life?esc(L.t):`${esc(ROLES[p.role].t)} · ${esc(PHRASES[p.phr].t)}`}</h2></div><div class="row"><span class="score mono">${prog(n)}/4</span>${n>1?`<button class="btn sm ghost" data-go="${n-1}">← ${n-1}</button>`:""}${n<30?`<button class="btn sm ghost" data-go="${n+1}">${n+1} →</button>`:""}</div></div>
+  <p class="muted small explain">${life?"Nói to, như đang nói chuyện thật. Chủ đề đời thường giúp bạn tán gẫu, kể chuyện, giải quyết việc cá nhân bằng tiếng Anh.":"Nói to, như đang họp thật. Đừng đọc thầm."} Máy chấm dựa trên những gì nó nghe được: nếu máy hiểu, ${life?"người nghe ở bất kỳ đâu":"đồng nghiệp người Ấn, Pháp, Đức"} cũng sẽ hiểu.</p>
+  <div class="stack">${TASKS.map(([k,t,s],i)=>`<details class="track ${d.t[k]?"isdone":""}" id="tr-${k}" ${i===first?"open":""}><summary><span class="tno">${i+1}</span><span><b>${life?({warm:"Khởi động: 5 câu của chủ đề",role:"Nhập vai đời thường",talk:"Nói 1 phút về chủ đề"}[k]||t):t}</b><div class="small muted">${life&&k==="role"?esc(L.r.who):s}</div></span><span class="chip tstate ${d.t[k]?"ok":""}">${d.t[k]?"Xong":"Chưa"}</span></summary><div class="tbody" id="tb-${k}"></div></details>`).join("")}</div>`;
   el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go("today",+b.dataset.go));
-  const said=new Set(); const ph=PHRASES[p.phr].p.slice(0,5);
-  sayList(document.getElementById("tb-warm"),ph,{key:["phr",p.phr],onEach:(i,r)=>{ if(r.text){ said.add(i); if(said.size>=5) mark(n,"warm"); } }});
+  const said=new Set(); const ph=life?L.p:PHRASES[p.phr].p.slice(0,5);
+  sayList(document.getElementById("tb-warm"),ph,{key:life?["lifephr",n]:["phr",p.phr],onEach:(i,r)=>{ if(r.text){ said.add(i); if(said.size>=5) mark(n,"warm"); } }});
   const pr=PRON[p.pron], items=pr.items.slice((n%2)*2,(n%2)*2+4), said2=new Set();
   const tbp=document.getElementById("tb-pron"); tbp.innerHTML=`<p class="small muted explain">${esc(pr.t)}: ${esc(pr.d)}</p><div></div>`;
-  sayList(tbp.lastElementChild,items,{key:["pron",p.pron+"d"+n],onEach:(i,r)=>{ if(r.text){ said2.add(i); if(said2.size>=items.length) mark(n,"pron"); } }});
-  roleWidget(document.getElementById("tb-role"),p.role,()=>mark(n,"role"));
-  talkWidget(document.getElementById("tb-talk"),p.talk,()=>mark(n,"talk"));
+  sayList(tbp.lastElementChild,items,{key:["pron",p.pron+(life?"L":"d")+n],onEach:(i,r)=>{ if(r.text){ said2.add(i); if(said2.size>=items.length) mark(n,"pron"); } }});
+  if(life){ roleWidget(document.getElementById("tb-role"),-1,()=>mark(n,"role"),lifeRole(n)); talkWidget(document.getElementById("tb-talk"),"L"+n,()=>mark(n,"talk"),lifeTalk(n)); }
+  else { roleWidget(document.getElementById("tb-role"),p.role,()=>mark(n,"role")); talkWidget(document.getElementById("tb-talk"),p.talk,()=>mark(n,"talk")); }
+  el.querySelectorAll("[data-track]").forEach(b=>b.onclick=()=>{ const t=b.dataset.track; if(t===S.track||(t==="work"&&!S.track)) return; S.track=t; save(); openDay=curDay(); go("today",openDay); });
 }
 
 /* ---------- Phrases ---------- */
@@ -784,7 +792,7 @@ function roleWidget(el,ri,onDone){
       resEl.querySelector("#rl-next").onclick=()=>{ covers.push(cover); step++; if(step>=R.turns.length) finish(); else draw(); };
     }}); }
   }
-  function finish(){ const avg=Math.round(covers.reduce((a,b)=>a+b,0)/Math.max(1,covers.length)); if(R.l30){ if(!S.l30role) S.l30role={}; S.l30role[R.id]=Math.max(S.l30role[R.id]||0,avg); } else if(R.custom) R.best=Math.max(R.best||0,avg); else S.role[ri]=Math.max(S.role[ri]||0,avg); save(); step=R.turns.length; draw(); onDone&&onDone(avg); }
+  function finish(){ const avg=Math.round(covers.reduce((a,b)=>a+b,0)/Math.max(1,covers.length)); if(R.l30){ if(!S.l30role) S.l30role={}; S.l30role[R.id]=Math.max(S.l30role[R.id]||0,avg); } else if(R.life){ if(!S.lifeRole) S.lifeRole={}; S.lifeRole[R.id]=Math.max(S.lifeRole[R.id]||0,avg); } else if(R.custom) R.best=Math.max(R.best||0,avg); else S.role[ri]=Math.max(S.role[ri]||0,avg); save(); step=R.turns.length; draw(); onDone&&onDone(avg); }
   draw();
 }
 
@@ -1421,10 +1429,10 @@ Measured: ${Math.round(r.dur)} seconds, ${r.words} words, ${r.wpm} words per min
 What I said (speech recognition transcript):
 """${r.text}"""
 
-Reply with:
-1. Nhận xét chung trong 1–2 câu, kèm điểm trên 10 cho: rõ ý, đúng cấu trúc, ngữ pháp, từ vựng ngành.
+${T.life?"This is an everyday-life topic, not a work meeting: judge it as natural conversational English.\n":""}Reply with:
+1. Nhận xét chung trong 1–2 câu, kèm điểm trên 10 cho: rõ ý, đúng cấu trúc, ngữ pháp, ${T.life?"từ vựng":"từ vựng ngành"}.
 2. Ba lỗi quan trọng nhất: trích câu của tôi, rồi câu sửa trên dòng "> ".
-3. Bản nâng cấp: viết lại bài nói của tôi thành tiếng Anh tự nhiên của người đi họp chuyên nghiệp, giữ ý của tôi, độ dài tương đương, mỗi câu một dòng "> ".
+3. Bản nâng cấp: viết lại bài nói của tôi thành tiếng Anh tự nhiên ${T.life?"của người bản xứ nói chuyện hằng ngày":"của người đi họp chuyên nghiệp"}, giữ ý của tôi, độ dài tương đương, mỗi câu một dòng "> ".
 4. Một việc cần luyện ở lần sau.`; }
 function rolePrompt(R,turn,partnerLine,r){ return `Role-play in the app: "${R.t}" with ${R.who} (accent: ${ACCL[R.acc]}).
 ${R.who.split(",")[0]} said: "${partnerLine}"
@@ -1442,7 +1450,7 @@ Reply briefly with:
 /* mentor asks follow-up questions about a talk, learner answers by voice, mentor grades */
 const QA_SCHEMA={type:"object",additionalProperties:false,required:["questions"],properties:{questions:{type:"array",items:{type:"string"},description:"Exactly 3 follow-up questions in English"}}};
 function followUpQA(host,T,r){
-  if(!getKey()) return;
+  if(!getKey()||T.life) return;
   const box=document.createElement("div"); box.className="stack"; box.style.gap="8px"; host.appendChild(box);
   box.innerHTML=`<div class="row"><button class="btn sm" data-qa="go">Mentor hỏi lại 3 câu (luyện Q&amp;A)</button><span class="small muted">Như phần hỏi đáp sau khi bạn trình bày trong họp.</span></div><div data-qa="area" class="stack" style="gap:10px"></div>`;
   const area=box.querySelector('[data-qa="area"]'), go=box.querySelector('[data-qa="go"]');
