@@ -4,16 +4,16 @@
 window.LIFE_WEEKS = ["Tuần 1 · Làm quen, chuyện hằng ngày", "Tuần 2 · Ra ngoài", "Tuần 3 · Việc cần giải quyết, giải trí", "Tuần 4 · Kể chuyện, nêu ý kiến"];
 window.LIFE = [
 {t:"Làm quen người mới",p:[
- ["Hi, I don't think we've met. I'm Nguyen.","Chào bạn, hình như mình chưa gặp nhau. Mình là Nguyen."],
+ ["Hi, I don't think we've met. I'm Alex.","Chào bạn, hình như mình chưa gặp nhau. Mình là Alex."],
  ["How do you know Anna?","Bạn quen Anna thế nào?"],
  ["I'm originally from Vietnam, but I travel a lot.","Mình gốc Việt Nam, nhưng hay đi đây đó."],
  ["What do you do for fun?","Lúc rảnh bạn hay làm gì?"],
  ["It was really nice talking to you.","Nói chuyện với bạn vui lắm."]],
  r:{who:"Emma, khách dự tiệc",acc:"gb",ctx:"Bạn gặp Emma ở bữa tiệc sinh nhật của một người bạn chung.",turns:[
- ["Hi there! I don't think we've met. I'm Emma.","Chào lại, nói tên và bạn quen chủ tiệc thế nào.","Hi Emma, nice to meet you. I'm Nguyen. I'm a friend of Anna's from the gym.",["nice to meet you","i'm|my name","friend"]],
+ ["Hi there! I don't think we've met. I'm Emma.","Chào lại, nói tên và bạn quen chủ tiệc thế nào.","Hi Emma, nice to meet you. I'm Alex. I'm a friend of Anna's from the gym.",["nice to meet you","i'm|my name","friend"]],
  ["Oh, lovely. So where are you from?","Nói bạn đến từ đâu, một điều hay về nơi đó, rồi hỏi lại.","I'm from Vietnam. It's famous for its food and its beaches. How about you?",["vietnam","famous|known","how about you|what about you|and you"]],
  ["I'm from Bristol, but I moved here last year. Sorry, I have to say hello to someone.","Nói rất vui được gặp và hẹn nói chuyện tiếp.","No problem. It was really nice meeting you. Let's talk again later.",["no problem|no worries|of course","nice|great","later|again|soon"]]]},
- s:{st:"Tên, quê → sống ở đâu → thích gì → một điều thú vị về bạn",k:["i'm from|i come from","i live","i like|i enjoy|i love","fun fact|interesting"],m:"Hi, I'm Nguyen. I come from Vietnam and I live in a busy city with my family. In my free time I like cooking, and I enjoy long walks when the weather is cool. A fun fact about me: I drink coffee every single morning, but only the strong Vietnamese kind with condensed milk. I'm always happy to meet new people, so please come and say hello."}},
+ s:{st:"Tên, quê → sống ở đâu → thích gì → một điều thú vị về bạn",k:["i'm from|i come from","i live","i like|i enjoy|i love","fun fact|interesting"],m:"Hi, I'm Alex. I come from Vietnam and I live in a busy city with my family. In my free time I like cooking, and I enjoy long walks when the weather is cool. A fun fact about me: I drink coffee every single morning, but only the strong Vietnamese kind with condensed milk. I'm always happy to meet new people, so please come and say hello."}},
 {t:"Gia đình",p:[
  ["There are four people in my family.","Nhà mình có bốn người."],
  ["I'm very close to my sister.","Mình rất thân với chị gái."],
@@ -103,13 +103,13 @@ window.LIFE = [
  ["Let me repeat: straight, then left at the bank?","Sửa lại: rẽ phải chứ không phải trái, và chúc vui vẻ.","Not left, turn right at the bank. You can't miss it. Enjoy the museum!",["right","not left|no","enjoy|have a"]]]},
  s:{st:"Chỉ đường từ nhà bạn đến một chỗ quen (chợ, quán cà phê): ra cửa → rẽ → mốc dễ nhận → mất bao lâu",k:["go straight|straight","turn left|turn right","next to|opposite|across from","minutes"],m:"Let me tell you how to get from my home to my favourite café. Leave the building and turn left. Go straight for about two hundred metres until you see a small pharmacy. Turn right there and walk past the school. The café is on your left, opposite a bookshop. It has a green door, so you can't miss it. The whole walk takes about seven minutes."}},
 {t:"Khách sạn",p:[
- ["I have a reservation under the name Nguyen.","Tôi có đặt phòng tên Nguyen."],
+ ["I have a reservation under the name Alex.","Tôi có đặt phòng tên Alex."],
  ["Is breakfast included?","Có bao gồm bữa sáng không?"],
  ["The air conditioning isn't working.","Điều hoà bị hỏng."],
  ["Could I have a late check-out?","Tôi trả phòng trễ được không?"],
  ["Could you call me a taxi, please?","Gọi giúp tôi một chiếc taxi."]],
  r:{who:"Anjali, lễ tân",acc:"in",ctx:"Bạn đến khách sạn lúc tối. Bạn đặt phòng đôi hai đêm, và phòng rất ồn.",turns:[
- ["Good evening, welcome. Do you have a reservation?","Nói có đặt phòng tên bạn, hai đêm.","Yes, I have a reservation under the name Nguyen, for two nights.",["reservation|booking|booked","name|nguyen","two nights"]],
+ ["Good evening, welcome. Do you have a reservation?","Nói có đặt phòng tên bạn, hai đêm.","Yes, I have a reservation under the name Alex, for two nights.",["reservation|booking|booked","name|alex","two nights"]],
  ["Yes, I found it. Room two one four. Is there anything else you need?","Hỏi giờ ăn sáng và mật khẩu wifi.","Yes, please. What time is breakfast, and what's the wifi password?",["what time","breakfast","wifi|wi fi|internet"]],
  ["Reception, how may I help you?","Gọi xuống: phòng quá ồn, xin đổi phòng yên tĩnh hơn.","Hi, this is room two one four. It's very noisy here. Could I change to a quieter room?",["noisy|noise|loud","could i|can i|is it possible","quieter|quiet|another room"]]]},
  s:{st:"Khách sạn hoặc homestay bạn nhớ nhất → ở đâu, khi nào → tốt hay tệ → có quay lại không",k:["stayed","room","staff|owner|people","would|wouldn't"],m:"Two years ago I stayed in a small hotel in the mountains. The room was simple, but the view was amazing. Every morning the clouds were below us. The owner cooked breakfast herself and told us stories about the village. The only problem was the shower, because the water was cold after nine o'clock. I would definitely go back, but next time I'd shower earlier."}},

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Talk Shop</title>
-<meta name="description" content="Luyện nói tiếng Anh cho công việc ngành hàng không: câu mẫu, nhập vai cuộc họp, trình bày, phát âm. Có thu âm và chấm bằng nhận dạng giọng nói.">
+<meta name="description" content="Luyện nói tiếng Anh 30 ngày cho công việc và đời sống: câu mẫu, nhập vai cuộc họp, trình bày, phát âm. Có thu âm và chấm bằng nhận dạng giọng nói.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -125,7 +125,7 @@ select,textarea,input[type=text]{font:inherit;color:var(--ink);background:var(--
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand"><span class="lamp" aria-hidden="true"></span><div><h1>Talk Shop</h1><div class="muted small">Luyện nói tiếng Anh cho công việc · hàng không & dữ liệu</div></div></div>
+    <div class="brand"><span class="lamp" aria-hidden="true"></span><div><h1>Talk Shop</h1><div class="muted small">Luyện nói tiếng Anh · công việc và đời sống</div></div></div>
     <div class="row">
       <nav class="tabs" id="tabs" aria-label="Mục">
         <button class="tab" data-view="mentor">Mentor</button>
@@ -229,7 +229,7 @@ const PHRASES=[
 
 const ROLES=[
  {t:"Daily stand-up",who:"Sarah, Scrum master",acc:"us",ctx:"Báo cáo nhanh trong buổi stand-up hằng ngày.",turns:[
-  {p:"Morning! Let's do the stand-up. Nguyen, do you want to go first?"},
+  {p:"Morning! Let's do the stand-up. Alex, do you want to go first?"},
   {y:"Nói hôm qua bạn xong gì và hôm nay làm gì: xong pipeline ACARS, hôm nay làm dashboard reliability.",m:"Sure. Yesterday I finished the ACARS ingestion pipeline. Today I'm working on the reliability dashboard.",k:["yesterday","finished","today","dashboard"]},
   {p:"Great. Any blockers?"},
   {y:"Nói đang vướng: chưa có quyền truy cập dữ liệu bảo dưỡng của airline, nhờ Sarah giúp đẩy.",m:"Yes, one blocker. I still don't have access to the airline's maintenance data. Could you help me escalate it?",k:["blocker","access","maintenance data","escalate|help"]},
@@ -257,7 +257,7 @@ const ROLES=[
   {p:"And actually, can the airline export the data?"},
   {y:"Trả lời: có, xuất ra Excel hoặc qua API.",m:"Yes, they can export it to Excel, or access it through the API.",k:["export","excel","api|a p i"]}]},
  {t:"Từ chối deadline gấp",who:"Priya, quản lý dự án",acc:"in",ctx:"Khách muốn có dashboard ngay thứ Sáu này.",turns:[
-  {p:"Nguyen, the client wants the dashboard by this Friday itself. Can we do it?"},
+  {p:"Alex, the client wants the dashboard by this Friday itself. Can we do it?"},
   {y:"Nói thứ Sáu rất gấp vì dữ liệu utilization chưa sạch; đề xuất giao bản đầu chỉ phần reliability.",m:"Honestly, Friday is very tight, because the utilization data isn't clean yet. What I can do is deliver a first version with only the reliability part by Friday.",k:["tight|difficult","utilization","first version|phase","reliability"]},
   {p:"Okay. And when can you deliver the full version?"},
   {y:"Bản đầy đủ thứ Năm tuần sau, với điều kiện airline gửi tech log trước thứ Hai.",m:"The full version by next Thursday, as long as the airline sends us the tech log data before Monday.",k:["thursday","as long as|if","tech log","monday"]},
@@ -271,7 +271,7 @@ const ROLES=[
   {p:"Yes, exactly, we receive it Wednesday."},
   {y:"Cảm ơn và nói sẽ cập nhật ETA trên dashboard.",m:"Perfect, thank you. I'll update the ETA on the dashboard.",k:["update","eta|e t a|arrival","dashboard"]}]},
  {t:"Small talk đầu cuộc họp",who:"Elena, Iberia",acc:"es",ctx:"Vài phút trò chuyện trước khi vào việc.",turns:[
-  {p:"Hi Nguyen! How are you? Is it very hot in Vietnam now?"},
+  {p:"Hi Alex! How are you? Is it very hot in Vietnam now?"},
   {y:"Trả lời về thời tiết và hỏi lại về Madrid.",m:"Hi Elena! I'm good, thanks. Yes, it's really hot and humid here. How about Madrid?",k:["good|fine|well","hot|humid","madrid|you"]},
   {p:"Very hot also, thirty-eight degrees yesterday! Did you do anything nice at the weekend?"},
   {y:"Kể ngắn cuối tuần (cà phê với bạn, xem phim) rồi chuyển sang công việc.",m:"Not much, I had coffee with some friends and watched a movie. Anyway, shall we get started?",k:["friends|movie|coffee","get started|start|begin"]}]},
@@ -290,7 +290,7 @@ const ROLES=[
   {p:"Forty repairs per year... that could work. I need to check with my management."},
   {y:"Cảm ơn, đề nghị họ xác nhận bằng email trước thứ Sáu để bạn trình ban lãnh đạo.",m:"Thank you. Could you confirm it by email before Friday, so I can present it to our management?",k:["confirm","email","friday"]}]},
  {t:"Báo chậm linh kiện (chuỗi cung ứng)",who:"Elena, planning manager",acc:"es",ctx:"Linh kiện cho đợt C-check bị chậm, bạn phải báo và đề xuất phương án.",turns:[
-  {p:"Hi Nguyen, I heard there is a problem with the parts for the C-check next month. What is the situation?"},
+  {p:"Hi Alex, I heard there is a problem with the parts for the C-check next month. What is the situation?"},
   {y:"Nói 3 trong 20 linh kiện bị chậm khoảng 2 tuần do nhà cung cấp thiếu hàng.",m:"Yes. Three out of twenty parts are delayed by about two weeks, because the supplier is short of stock.",k:["three|3","delayed","two weeks|2 weeks","supplier"]},
   {p:"Two weeks is a lot. Can we still start the check on time?"},
   {y:"Đề xuất vẫn bắt đầu đúng hạn, làm các task không cần 3 linh kiện đó trước, và mượn một linh kiện từ pool.",m:"I think we can. We start on time with the tasks that don't need those parts, and we borrow one part from the pool.",k:["start on time|on time","tasks","borrow|pool"]},
@@ -299,7 +299,7 @@ const ROLES=[
 ];
 
 const TALKS=[
- {t:"Giới thiệu bản thân và vai trò",sec:60,st:"Tên → vai trò → dự án đang làm → bạn mong muốn gì từ người nghe",k:["data","platform","airline","dashboard"],m:"Hi, I'm Nguyen. I'm a data engineer on the fleet analytics platform. I mainly work on the data pipelines and dashboards for reliability and maintenance. Right now I'm working with two airlines to bring their tech log data into the platform. From this group, I'd really like to understand which metrics matter most to you."},
+ {t:"Giới thiệu bản thân và vai trò",sec:60,st:"Tên → vai trò → dự án đang làm → bạn mong muốn gì từ người nghe",k:["data","platform","airline","dashboard"],m:"Hi, I'm Alex. I'm a data engineer on the fleet analytics platform. I mainly work on the data pipelines and dashboards for reliability and maintenance. Right now I'm working with two airlines to bring their tech log data into the platform. From this group, I'd really like to understand which metrics matter most to you."},
  {t:"Stand-up: hôm qua, hôm nay, vướng gì",sec:45,st:"Hôm qua → hôm nay → vướng mắc → cần ai giúp",k:["yesterday","today","blocker|blocked"],m:"Yesterday I fixed the duplicate records in the utilization dataset. Today I'm going to add the A350 fleet to the reliability dashboard. I'm blocked on one thing: I still need read access to the maintenance data, so I'd appreciate some help from the airline's IT team."},
  {t:"Giải thích biểu đồ: removal rate tăng 40% trong Q3",sec:90,st:"Nhìn chung → chi tiết → nguyên nhân → đề xuất",k:["removal rate","alert level","increase|increased|went up","because","recommend|suggest"],m:"Overall, the removal rate for the pack valve went up by about forty percent in the third quarter. Looking at the details, we've been above the alert level since July. Most of the increase comes from three aircraft, and half of the removals were no fault found. So I'd recommend reviewing the troubleshooting procedure before we contact the supplier."},
  {t:"Vì sao giờ bay trên dashboard khác tech log",sec:60,st:"Hiện tượng → nguyên nhân → cách sửa",k:["block time","airborne time","taxi","difference"],m:"The difference comes from how we count the time. The dashboard uses block time, from out to in, while your tech log uses airborne time, from off to on. The gap is basically the taxi time, which is more than an hour a day at busy hubs. We'll switch the dashboard to airborne time so the numbers match."},
@@ -722,7 +722,7 @@ Make 3 or 4 exchanges. The partner speaks first in every exchange, then I answer
     el.querySelectorAll("[data-l3a]").forEach(b=>b.onclick=()=>{ sel.l30acc=b.dataset.l3a; const f=L.findIndex(r=>!sel.l30acc||Object.values(r.m.sp).includes(sel.l30acc)); if(f>=0) sel.l30i=f; replayStop(); rRole(el); });
     el.querySelector("#rl").insertAdjacentHTML("beforebegin",`<div class="cats pick" id="l30cats">${L.map((r,k)=>fa&&!Object.values(r.m.sp).includes(fa)?"":`<button class="cell" data-l3="${k}" aria-current="${i===k}"><b>${esc(r.t)}</b><span class="small muted">${esc(r.who)}</span>${hasW(r)?`<span class="chip warn">Giọng ${esc(ACCL[wk.a]||wk.a)}</span>`:""}${Object.entries(S.l30role||{}).filter(([k])=>k.split(":")[0]===r.id).length?`<span class="chip ok">Đã tập</span>`:""}</button>`).join("")}</div>`);
     el.querySelectorAll("[data-l3]").forEach(b=>b.onclick=()=>{ sel.l30i=+b.dataset.l3; rRole(el); });
-    const M=L[i].m, chars=Object.keys(M.sp); if(!chars.includes(sel.l30me)) sel.l30me=chars.includes("Nguyen")?"Nguyen":chars[0];
+    const M=L[i].m, chars=Object.keys(M.sp); if(!chars.includes(sel.l30me)) sel.l30me=chars.includes("Alex")?"Alex":chars[0];
     el.querySelector("#rl").insertAdjacentHTML("beforebegin",`<div class="row"><label class="small muted" for="l3-me">Bạn đóng vai</label><select id="l3-me" style="width:auto">${chars.map(c=>`<option ${c===sel.l30me?"selected":""}>${esc(c)}</option>`).join("")}</select><span class="small muted">Những người còn lại nói bằng giọng của họ.</span></div>`);
     el.querySelector("#l3-me").onchange=e=>{ sel.l30me=e.target.value; replayStop(); rRole(el); };
     roleWidget(el.querySelector("#rl"),-1,null,l30RoleFor(M,sel.l30me)); return; }
@@ -946,7 +946,7 @@ const EVAL_SCHEMA={type:"object",additionalProperties:false,required:["summary_v
  progress:{type:"object",additionalProperties:false,required:["verdict_vi","measured_changes"],properties:{verdict_vi:{type:"string"},measured_changes:{type:"array",items:{type:"string"}}}},
  priorities:{type:"array",items:{type:"object",additionalProperties:false,required:["issue_vi","drill_vi","target_vi"],properties:{issue_vi:{type:"string"},drill_vi:{type:"string"},target_vi:{type:"string"}}}},
  limitations_vi:{type:"array",items:{type:"string"}}}};
-const EVAL_SYSTEM=`You are a strict, certified language assessor: an ICAO Language Proficiency Requirements (LPR) rater (ICAO Doc 9835 rating scale) and an experienced CEFR / IELTS Speaking examiner. You assess a Vietnamese data engineer who works with aviation SMEs, Airbus and airlines (French, Indian, German, Spanish and British colleagues) on reliability, scheduled maintenance, utilization and configuration-in-parts data.
+const EVAL_SYSTEM=`You are a strict, certified language assessor: an ICAO Language Proficiency Requirements (LPR) rater (ICAO Doc 9835 rating scale) and an experienced CEFR / IELTS Speaking examiner. You assess a Vietnamese-speaking learner who uses English at work and in daily life; their job and colleagues are given in the learner profile (the app's work exercises use aviation and data meetings with French, Indian, German, Spanish and British speakers).
 
 Rating scale (summary of the ICAO holistic descriptors, levels 3/4/5; level 6 = expert, 1-2 = below elementary):
 - Pronunciation: L3 L1 influence frequently interferes with understanding. L4 L1 influence only sometimes interferes. L5 rarely interferes.
@@ -994,7 +994,7 @@ function evalEvidence(){
     const tq=Object.values(L.termQuiz||{}); if(tq.length) lines.push(`Aviation term quiz avg ${evalAvg(tq)}%. Terms heard inside meeting lines: ${(L.work||{}).mterm?L.work.mterm.last+"% last, "+L.work.mterm.best+"% best":"not done"}.`);
     const cards=Object.values(L.cards||{}); lines.push(`Vocabulary cards: ${cards.length} total, ${cards.filter(c=>c.box>=3).length} remembered for good.`);
   } else lines.push("Listen 30: no data on this device.");
-  const P=S.profile||{}; lines.push(`Learner profile: role "${P.role||"data engineer"}", self-assessed level ${P.level||"n/a"}, main difficulty "${P.pain||"n/a"}", colleagues' accents ${(P.accs||[]).map(a=>ACCL[a]||a).join(", ")||"n/a"}.`);
+  const P=S.profile||{}; lines.push(`Learner profile: role "${P.role||"not set"}", self-assessed level ${P.level||"n/a"}, main difficulty "${P.pain||"n/a"}", colleagues' accents ${(P.accs||[]).map(a=>ACCL[a]||a).join(", ")||"n/a"}.`);
   const prev=(S.evals||[]).slice(-1)[0];
   if(prev&&prev.report&&prev.report.overall) lines.push(`Previous assessment on ${new Date(prev.at).toISOString().slice(0,10)}: ICAO ${prev.report.overall.icao_level} (limited by ${prev.report.overall.limiting_criterion}), CEFR ${prev.report.overall.cefr}, listening dictation ${prev.test&&prev.test.listenAvg!=null?prev.test.listenAvg+"%":"n/a"}, speaking ${prev.test&&prev.test.speakWpm?prev.test.speakWpm+" wpm":"n/a"}.`);
   return lines.join("\n");
@@ -1337,7 +1337,7 @@ const saveChat=()=>{ try{ localStorage.setItem(CHAT_LS,JSON.stringify({m:chat,s:
 function profileBlock(){
   const P=S.profile||{}; const A=S.profile?analyze():null; const tl=S.talks.slice(-5);
   return `Learner profile:
-- Job: ${P.role||"data engineer on an aviation data platform"}
+- Job: ${P.role||"not set"}
 - Frequent meetings: ${(P.sits||[]).map(k=>SITS.find(s=>s[0]===k)?.[1]).filter(Boolean).join("; ")||"not set"}
 - Colleagues' accents: ${(P.accs||[]).map(a=>ACCL[a]).join(", ")||"not set"}
 - Self-assessed speaking level: ${LEVELS.find(l=>l[0]===P.level)?.[1]||"not set"} (${LEVELS.find(l=>l[0]===P.level)?.[2]||""})
@@ -1349,7 +1349,7 @@ ${tl.length?"- Last talks (words per minute / fillers): "+tl.map(t=>t.wpm+"/"+t.
 - Talk Shop days completed: ${Array.from({length:30},(_,i)=>prog(i+1)===TASKS.length).filter(Boolean).length}/30`;
 }
 function mentorSystem(){
-  return `You are an English speaking mentor for a Vietnamese professional who works with aviation data (data platforms, reliability, scheduled maintenance, utilization and aircraft configuration data). They meet subject matter experts, Airbus engineers and airline staff, many with French, Indian, German or Spanish accents.
+  return `You are an English speaking mentor for a Vietnamese-speaking learner. Use their profile below for their job, meetings and colleagues' accents; if the profile is empty, assume general work and everyday situations. The app's work track uses aviation and data meetings (SMEs, manufacturers, airlines with French, Indian, German or Spanish accents), and its life track uses everyday topics.
 
 Write your answers in Vietnamese. Put every English sentence the learner should say or study on its own line starting with "> ", so the app can read it aloud.
 Be concrete and brief: the learner reads this between meetings. Prefer short lists over long paragraphs, and give at most three corrections at a time.

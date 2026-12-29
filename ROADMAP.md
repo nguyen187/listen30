@@ -27,6 +27,7 @@ Autonomous development backlog. Each loop iteration: take the first unchecked it
 
 ## Done
 
+- [x] Public use: learner character renamed Alex everywhere (meetings, role-plays, life track); Mentor and assessment prompts use the learner's own profile instead of the owner's job; Talk Shop subtitle generic; GitHub copy no longer links to the owner's private Claude artifact
 - [x] Talk Shop: second 30-day track "Đời sống" (speak/life.js): 30 everyday topics in 4 weeks, each with 5 phrases, a 3-turn role-play in a named accent, a 1-minute talk with outline and model; own progress (S.lifeDays), switch on Hôm nay; AI feedback judges it as everyday English, no SME Q&A
 - [x] Talk Shop: Brave fix — Brave blocks the speech service so recording stopped at once; now defaults to "Chỉ ghi âm" in Brave, and any instant network/service error mid-take keeps recording (stop by tapping again, 90 s cap) instead of ending
 - [x] Talk Shop: microphone picker (Tiến độ → Cài đặt) with live level meter; chosen device used for recording and the mic test, falls back to default if unplugged; chip on every record button shows the current mic
